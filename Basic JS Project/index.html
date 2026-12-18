@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blue Calculator</title>
+    <style>
+        /* Import a digital-style font */
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@500&display=swap');
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5; /* Light background */
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        .calculator {
+            background-color: #2196F3; /* Main blue color from image */
+            padding: 25px;
+            border-radius: 30px;
+            box-shadow: 0px 15px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .display {
+            background-color: #E3F2FD; /* Light blue/white display */
+            color: #1565C0; /* Dark blue text */
+            font-size: 3rem;
+            text-align: right;
+            padding: 15px 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            min-height: 60px;
+            overflow-x: auto; /* Handle long numbers */
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .btn {
+            background-color: #1976D2; /* Darker blue for buttons */
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 1.8rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn:hover {
+            background-color: #1565C0; /* Slightly darker on hover */
+        }
+
+        .btn:active {
+            transform: scale(0.95); /* Click effect */
+            box-shadow: 0 2px 3px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <div id="display" class="display">0</div>
+        <div class="buttons-grid">
+            <button class="btn">7</button>
+            <button class="btn">8</button>
+            <button class="btn">9</button>
+            <button class="btn">/</button>
+            <button class="btn">4</button>
+            <button class="btn">5</button>
+            <button class="btn">6</button>
+            <button class="btn">*</button>
+            <button class="btn">1</button>
+            <button class="btn">2</button>
+            <button class="btn">3</button>
+            <button class="btn">-</button>
+            <button class="btn">C</button>
+            <button class="btn">0</button>
+            <button class="btn">=</button>
+            <button class="btn">+</button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+        const buttons = document.querySelectorAll('.btn');
+
+        let currentInput = '0';
+        let previousInput = '';
+        let operator = null;
+        let shouldResetScreen = false;
+
+        buttons.forEach(button => {
+            button.addEventListener('click', () => {
+                handleButtonClick(button.innerText);
+            });
+        });
+
+        function handleButtonClick(value) {
+            if (value >= '0' && value <= '9') {
+                handleNumber(value);
+            } else if (['+', '-', '*', '/'].includes(value)) {
+                handleOperator(value);
+            } else if (value === '=') {
+                calculate();
+                operator = null; // Reset operator after calculation
+            } else if (value === 'C') {
+                clear();
+            }
+            updateDisplay();
+        }
+
+        function handleNumber(num) {
+            if (currentInput === '0' || shouldResetScreen) {
+                currentInput = num;
+                shouldResetScreen = false;
+            } else {
+                currentInput += num;
+            }
+        }
+
+        function handleOperator(op) {
+            if (operator !== null && !shouldResetScreen) {
+                calculate();
+            }
+            previousInput = currentInput;
+            operator = op;
+            shouldResetScreen = true;
+        }
+
+        function calculate() {
+            if (operator === null || shouldResetScreen) return;
+            let result;
+            const prev = parseFloat(previousInput);
+            const current = parseFloat(currentInput);
+
+            if (isNaN(prev) || isNaN(current)) return;
+
+            switch (operator) {
+                case '+':
+                    result = prev + current;
+                    break;
+                case '-':
+                    result = prev - current;
+                    break;
+                case '*':
+                    result = prev * current;
+                    break;
+                case '/':
+                    if (current === 0) {
+                        result = 'Error';
+                    } else {
+                        result = prev / current;
+                    }
+                    break;
+                default:
+                    return;
+            }
+            
+            // Limit result length to avoid overflow and handle long decimals
+            if (typeof result === 'number') {
+                result = Math.round(result * 100000000) / 100000000; 
+                currentInput = result.toString();
+            } else {
+                currentInput = result; // for "Error"
+            }
+            
+            previousInput = ''; 
+        }
+
+        function clear() {
+            currentInput = '0';
+            previousInput = '';
+            operator = null;
+            shouldResetScreen = false;
+        }
+
+        function updateDisplay() {
+            display.innerText = currentInput;
+        }
+    </script>
+</body>
+</html>
